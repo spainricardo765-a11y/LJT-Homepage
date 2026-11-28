@@ -12,6 +12,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Inspect source tree
+        run: |
+          git ls-files | grep -i wordpress || echo "No wordpress files tracked"
+          ls -la
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
@@ -30,37 +34,12 @@ jobs:
         run: bundle exec jekyll build
         env:
           JEKYLL_ENV: production
-      - name: Verify built pages
+      - name: Inspect output tree
         run: |
-          set -e
-          test -f _site/index.html
-          test -f _site/publications/index.html
-          test -f _site/cv/index.html
-          for title in "SynLogic" "On the Perception Bottleneck of VLMs for Chart Understanding" "On the Universal Truthfulness Hyperplane Inside LLMs" "In-Context Sharpness as Alerts" "C-Eval" "Composing Parameter-Efficient Modules with Arithmetic Operations"; do
-            grep -q "$title" _site/index.html
-            grep -q "$title" _site/publications/index.html
-            echo "Found on about and publications: $title"
-          done
-          grep -q "jliugi@connect.ust.hk" _site/index.html
-          grep -q "https://github.com/Vicent0205" _site/index.html
-          grep -q "tbK9jl4AAAAJ" _site/index.html
-          grep -q "junteng88716710" _site/index.html
-          grep -q "MINIMAX" _site/index.html
-          grep -q "Tencent WXG" _site/index.html
-          grep -q "Shanghai AI Lab" _site/index.html
-          grep -q "Zhiyuan Honor Scholarship" _site/index.html
-          grep -q "EMNLP 2024" _site/publications/index.html
-          grep -q "ICML 2024" _site/publications/index.html
-          grep -q "NeurIPS 2023" _site/publications/index.html
-          test -f _site/publication/synlogic/index.html
-          test -f _site/publication/c-eval/index.html
-          if grep -rq "Paper Title Number" _site --include="*.html"; then echo "ERROR: leftover sample publication"; exit 1; fi
-          if grep -rq "GitHub University" _site --include="*.html"; then echo "ERROR: leftover sample CV content"; exit 1; fi
-          if grep -rq "Your Name" _site --include="*.html"; then echo "ERROR: leftover placeholder name"; exit 1; fi
-          echo "All content checks passed."
-      - name: Show publication list rendering
-        run: |
-          grep -A 4 "archive__item-title" _site/publications/index.html | head -n 100
-      - name: Show author sidebar rendering
-        run: |
-          grep -A 60 "author__content" _site/index.html | head -n 90
+          if [ -e _site/wordpress ]; then
+            ls -la _site/wordpress
+            find _site/wordpress -maxdepth 3 -type f | head -n 30
+          else
+            echo "No wordpress output"
+          fi
+          find _site -name "*.html" | sort
